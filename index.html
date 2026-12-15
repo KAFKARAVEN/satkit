@@ -1,0 +1,56 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SatKit — เครื่องมือฟรี</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#182e29;font:16px/1.6 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:0 5%}header,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 0}strong{font-size:24px;letter-spacing:-1px}b{color:#ed7527}button,a{cursor:pointer;border:none;border-radius:12px;background:#183d34;color:white;font:inherit;font-weight:600;padding:11px 18px;text-decoration:none}button:hover,a:hover{filter:brightness(.92)}.tip{background:#ffb64d;color:#242d23}section{background:#123e34;color:white;padding:34px;border-radius:24px;position:relative;overflow:hidden}svg{position:absolute;right:2%;height:100%;top:0}h1{font-size:clamp(28px,4vw,42px);margin:8px 0}small{color:#a6dfc6;letter-spacing:2px}p{margin:6px 0 18px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}nav button{text-align:left;background:white;color:#23463c;border:1px solid #dde3da}nav button[aria-pressed=true]{background:#dbefe3;border-color:#267452}i{display:inline-block;width:36px;color:#aa5217;font:bold 17px monospace}article,dialog{background:white;border:1px solid #dedfd7;border-radius:20px;padding:26px;color:inherit}dialog{width:min(420px,92%)}dialog::backdrop{background:#102d28aa}h2{margin:0}textarea,output{display:block;width:100%;padding:15px;border:1px solid #ccd7ce;border-radius:12px;font:16px/1.5 monospace;overflow-wrap:anywhere;white-space:pre-wrap;max-height:300px;overflow:auto}output{margin:14px 0;background:#f5f8f4;min-height:60px}textarea{resize:vertical}footer{color:#526961;font-size:14px}#address{overflow-wrap:anywhere}button,a{display:inline-block;margin:2px} @media(max-width:750px){svg{display:none}nav{grid-template-columns:1fr 1fr;gap:5px}nav button{padding:10px;font-size:14px}i{width:26px}section,article{padding:20px}footer{display:block}}
+</style>
+<main><header><strong><b>ϟ</b> SatKit</strong><button class="tip" id="tip">⚡ ส่งทิป Lightning</button></header>
+<section><svg viewBox="0 0 240 200" aria-hidden="true"><g fill="none" stroke="#44836c"><circle cx="120" cy="100" r="95"/><circle cx="120" cy="100" r="78"/><ellipse cx="120" cy="100" rx="117" ry="38" transform="rotate(-32 120 100)"/></g><circle cx="120" cy="105" r="58" fill="#c17023"/><circle cx="120" cy="98" r="58" fill="#ffba54"/><path fill="#183d34" d="M137 51L87 105H114L103 145L154 88H126Z"/><path fill="#fff" d="M193 30l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/></svg><small>FREE TOOLS / 06</small><h1>เครื่องมือเล็ก ๆ ใช้ได้ทุกวัน</h1>ใช้ฟรี ไม่ต้องสมัคร • ข้อมูลประมวลผลบนเครื่องคุณ</section>
+<nav aria-label="เลือกเครื่องมือ"></nav>
+<article><h2 id="heading"></h2><p id="hint"></p><textarea rows="4" aria-labelledby="heading" spellcheck="false" id="entry"></textarea><output aria-live="polite" id="result"></output><button id="copy">คัดลอกผลลัพธ์</button><button id="clear" class="tip">ล้างข้อมูล</button> <span id="status" role="status"></span></article>
+<footer>SatKit · ไม่มีโฆษณา ไม่มีตัวติดตาม <span>ชอบเครื่องมือเหล่านี้? สนับสนุนได้ตามสมัครใจ</span></footer></main>
+<dialog id="modal"><h2>⚡ สนับสนุน SatKit</h2><p id="address"></p><div id="payment" hidden><a id="wallet">เปิดกระเป๋า</a><button class="tip" id="paycopy">คัดลอกที่อยู่</button></div><form method="dialog"><button>ปิด</button></form></dialog>
+<script>
+const LIGHTNING = "lamesharon71@walletofsatoshi.com";
+function convert(s,reverse=false){
+ s=s.trim()
+ if(!/^\d{1,20}(\.\d{1,8})?$/.test(s)||(!reverse&&s.includes('.')))throw Error('กรอกจำนวนเต็ม sats หรือ BTC ที่มีทศนิยมไม่เกิน 8 ตำแหน่ง')
+ let [a,b='']=s.split('.')
+ if(reverse)return BigInt(a+b.padEnd(8,'0'))+' sats'
+ let n=BigInt(a)
+ return n/100000000n+'.'+String(n%100000000n).padStart(8,'0')+' BTC'
+}
+const tools=[
+ ['₿','sats → BTC','กรอกจำนวน satoshi เช่น 25000',s=>convert(s)],
+ ['⇄','BTC → sats','กรอกจำนวน Bitcoin เช่น 0.00025',s=>convert(s,true)],
+ ['Aa','นับข้อความ','นับตัวอักษรที่มองเห็น รวมช่องว่างและการขึ้นบรรทัดใหม่',s=>{let n=0;for(const x of new Intl.Segmenter('th').segment(s))n++;return n+' ตัวอักษร · '+s.split(/\r?\n/).length+' บรรทัด · '+new TextEncoder().encode(s).length+' ไบต์'}],
+ ['≡','ลบบรรทัดซ้ำ','เก็บบรรทัดแรกที่พบ ตัดช่องว่างหัวท้ายและข้ามบรรทัดว่าง',s=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolean))].join('\n')],
+ ['{}','จัดรูป JSON','ใช้กับข้อมูลทั่วไป ตัวเลขขนาดใหญ่อาจถูกปัดเศษ และคีย์ซ้ำจะเก็บค่าล่าสุด',s=>{try{return JSON.stringify(JSON.parse(s),null,2)}catch{throw Error('รูปแบบ JSON ไม่ถูกต้อง')}}],
+ ['#','SHA-256','คำนวณค่าแฮชจากข้อความ UTF-8 รวมช่องว่าง',async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')]]
+const el=id=>document.getElementById(id),input=el('entry'),out=el('result'),nav=document.querySelector('nav')
+let selected=0,version=0,values=[]
+async function update(){
+ const v=++version,s=input.value
+ values[selected]=s;el('status').textContent='';out.textContent='';el('copy').disabled=true
+ if(!s)return
+ try{let r=await tools[selected][3](s);if(v===version){out.textContent=r;el('copy').disabled=!r}}
+ catch(e){if(v===version)el('status').textContent=e.message}
+}
+tools.forEach(([icon,title,hint],i)=>{
+ let btn=document.createElement('button');btn.innerHTML='<i>'+icon+'</i>'+title
+ btn.onclick=()=>{selected=i;Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));el('heading').textContent=title;el('hint').textContent=hint;input.value=values[i]||'';update()}
+ nav.append(btn)
+})
+nav.children[0].click();input.oninput=update
+el('clear').onclick=()=>{input.value='';update();input.focus()}
+async function copyText(s,target){try{await navigator.clipboard.writeText(s);target.textContent='คัดลอกแล้ว'}catch{target.textContent='กรุณาเลือกและคัดลอกเอง'}}
+el('copy').onclick=()=>copyText(out.textContent,el('status'))
+function valid(s){return /^[a-z0-9._+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(s)}
+el('tip').onclick=()=>{
+ if(valid(LIGHTNING)){
+ el('address').textContent='ตรวจสอบผู้รับและจำนวนในกระเป๋าก่อนยืนยัน '+LIGHTNING
+ el('wallet').href='lightning:'+LIGHTNING;el('payment').hidden=false
+ el('paycopy').onclick=()=>copyText(LIGHTNING,el('paycopy'))
+ }else el('address').textContent='ยังไม่ได้ตั้งค่าที่อยู่รับทิป ใช้เครื่องมือทั้งหมดได้ฟรี'
+ el('modal').showModal()
+}
+</script></html>
