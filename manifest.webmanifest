@@ -1,5 +1,5 @@
 {
- "name":"SatKit – เครื่องมือออฟไลน์","short_name":"SatKit","lang":"th",
+ "name":"SatKit – Offline Tools","short_name":"SatKit","lang":"en",
  "id":"./","scope":"./","start_url":"./","display":"standalone",
  "background_color":"#f6f5f0","theme_color":"#123e34",
  "icons":[

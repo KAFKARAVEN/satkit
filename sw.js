@@ -1,5 +1,5 @@
 const prefix='satkit-'+self.registration.scope+'-'
-const name=prefix+'1'
+const name=prefix+'2'
 const home=new URL('./',self.registration.scope).href
 const files=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(path=>new URL(path,home).href)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
